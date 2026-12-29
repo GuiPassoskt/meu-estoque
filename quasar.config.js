@@ -21,10 +21,6 @@ export default defineConfig(() => ({
     vueRouterMode: 'history',
     target: {
       node: 'node24'
-    },
-    defineEnv: {
-      SUPABASE_URL: 'https://erhyrofyjbwaylvqsmhq.supabase.co',
-      SUPABASE_KEY: 'sb_publishable_DJi7msh13X7rppgsWBVYJw_TAJJ9WGv'
     }
   },
 
