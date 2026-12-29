@@ -79,16 +79,21 @@ O sistema foi pensado para pequenos negócios que precisam organizar o estoque e
 yarn
 ```
 
-### 2. Configurar Supabase
+### 2. Configurar variáveis de ambiente (Supabase)
 
-O cliente Supabase é inicializado em `src/services/supabase.js` e recebe as variáveis definidas em `quasar.config.js` (`build.defineEnv`):
+Crie um arquivo `.env` na raiz do projeto (ele já é ignorado pelo Git) com as credenciais do seu projeto Supabase:
 
-- `SUPABASE_URL`
-- `SUPABASE_KEY` (chave pública/anon do projeto)
+```env
+QCLI_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+QCLI_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA_ANON
+```
+
+O cliente é inicializado em `src/services/supabase.js` e lê as variáveis via `import.meta.env`, com fallback para nomes legados:
+
+- `QCLI_SUPABASE_URL` (ou `SUPABASE_URL`)
+- `QCLI_SUPABASE_ANON_KEY` (ou `SUPABASE_KEY`)
 
 > **Importante:** utilize apenas a chave pública (**anon/publishable**) no cliente. **Nunca** adicione a chave `service_role` no frontend. As regras de acesso devem ser garantidas por políticas RLS no Supabase.
-
-Antes de executar em outro ambiente, ajuste esses valores para o seu projeto Supabase.
 
 ### 3. Aplicar migrações do banco
 
