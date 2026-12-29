@@ -1,60 +1,199 @@
-# Quasar Estoque Supabase (quasar-estoque-supabase)
+# Quasar Estoque Supabase
 
-Project built on the YouTube Quasar + Supabase course: [Playlist on YouTube](https://www.youtube.com/watch?v=6ep8cy6pP74&list=PLBjvYfV_TvwIfgvouZCaLtgjYdrWQL02d&index=1)
+Aplicação web para **controle de estoque** e **vitrine pública de produtos**, desenvolvida com **Quasar Framework (Vue 3)** e **Supabase**. O projeto permite cadastrar categorias e produtos, personalizar a identidade da loja e compartilhar um catálogo público com contato direto por WhatsApp.
 
-## Configuration
+## Visão geral
 
-The existing Supabase URL and public anon key are passed to the client by
-`build.defineEnv` in `quasar.config.js`. Keep Supabase policies and credentials
-managed in the Supabase project; never add a service-role key to the client app.
+O sistema foi pensado para pequenos negócios que precisam organizar o estoque e, ao mesmo tempo, divulgar produtos em uma vitrine online simples.
 
-## Install the dependencies
+- **Painel administrativo**: visão geral, cadastro de categorias, cadastro de produtos e configurações da loja.
+- **Vitrine pública**: página pública com produtos, busca, filtro por categoria, detalhes do produto e botão de contato via WhatsApp.
+- **Autenticação**: login, cadastro, confirmação de e-mail, recuperação e redefinição de senha.
+- **Personalização**: nome da loja, telefone, imagem de destaque e cores da marca.
+- **PWA**: configuração de manifesto e service worker para instalação como aplicativo.
+
+## Funcionalidades
+
+### Área administrativa (autenticada)
+- Dashboard com contagem de categorias e produtos.
+- CRUD de categorias.
+- CRUD de produtos com imagem, descrição, quantidade, preço e categoria.
+- Upload de imagens para o Storage do Supabase.
+- Configuração da loja (nome, telefone, banner/paralaxe e cores).
+- Menu lateral com navegação e perfil do usuário.
+
+### Vitrine pública
+- Acesso por rota pública: `/product-public/:id`.
+- Exibição dos produtos da loja com imagem, nome e preço.
+- Busca por texto e filtro por categoria.
+- Paginação da listagem.
+- Modal com detalhes do produto.
+- Link de contato via WhatsApp com mensagem pré-preenchida contendo produto e preço.
+
+## Tecnologias
+
+- [Quasar Framework](https://quasar.dev/) (Vite)
+- [Vue 3](https://vuejs.org/)
+- [Vue Router](https://router.vuejs.org/)
+- [Supabase](https://supabase.com/) (Auth, Database/Postgres, Storage e RLS)
+- [Axios](https://axios-http.com/)
+- [Vitest](https://vitest.dev/) + Vue Test Utils
+- [ESLint](https://eslint.org/)
+
+## Estrutura do projeto
+
+```text
+.
+├── public/                  # Arquivos públicos estáticos
+├── src/
+│   ├── boot/                # Boot files do Quasar (Supabase, Axios, tema)
+│   ├── components/          # Componentes reutilizáveis
+│   ├── composables/         # Composables (API, auth, marca, notify)
+│   ├── layouts/             # Layouts (login e painel)
+│   ├── pages/               # Páginas da aplicação
+│   │   ├── category/        # Listagem e formulário de categorias
+│   │   ├── config/          # Configurações da loja
+│   │   └── product/         # Listagem, formulário e vitrine pública
+│   ├── router/              # Rotas e guards
+│   ├── services/            # Cliente Supabase
+│   └── utils/               # Utilitários (formatação)
+├── src-pwa/                 # Manifesto e service worker (PWA)
+├── supabase/
+│   └── migrations/          # Migrações SQL do banco e storage
+├── tests/                   # Testes unitários
+├── quasar.config.js         # Configuração do Quasar
+└── package.json
+```
+
+## Pré-requisitos
+
+- **Node.js** >= 22.22.0
+- **Yarn** (recomendado) ou npm
+- Um projeto no [Supabase](https://supabase.com/)
+
+## Configuração
+
+### 1. Instalar dependências
+
 ```bash
 yarn
 ```
 
-### Start the app in development mode (hot-code reloading, error reporting, etc.)
-```bash
-yarn dev
-```
+### 2. Configurar Supabase
 
-### Run the unit tests
-```bash
-yarn test
-```
+O cliente Supabase é inicializado em `src/services/supabase.js` e recebe as variáveis definidas em `quasar.config.js` (`build.defineEnv`):
 
-### Lint the files
-```bash
-yarn run lint
-```
+- `SUPABASE_URL`
+- `SUPABASE_KEY` (chave pública/anon do projeto)
 
-### Build the app for production
-```bash
-yarn build
-```
+> **Importante:** utilize apenas a chave pública (**anon/publishable**) no cliente. **Nunca** adicione a chave `service_role` no frontend. As regras de acesso devem ser garantidas por políticas RLS no Supabase.
 
-### Customize the configuration
-See [Quasar CLI with Vite](https://quasar.dev/quasar-cli-vite/quasar-config-file).
+Antes de executar em outro ambiente, ajuste esses valores para o seu projeto Supabase.
 
-## Banco de dados (Supabase)
+### 3. Aplicar migrações do banco
 
-No SQL Editor do Supabase, aplique as migrações nesta ordem:
+No **SQL Editor** do Supabase, aplique as migrações na ordem abaixo:
 
 1. `supabase/migrations/20261215111000_create_storage_buckets.sql`
 2. `supabase/migrations/20261215112900_create_app_tables.sql`
 3. `supabase/migrations/20261229120000_indexes_functions_and_rules.sql`
 
-A terceira migração segue o padrão de `quasar-restaurante-supabase` e adiciona:
+O que essas migrações cobrem:
 
-- **Índices** compostos/únicos para as consultas da vitrine e do painel (`config_user_id_uidx`,
-  `product_user_id_category_id_idx`, `product_user_id_created_at_idx`,
-  `category_user_id_created_at_idx`).
-- **Funções**: `is_store_owner`, `create_config_for_new_user` (trigger no cadastro),
-  `get_my_config` e as RPCs públicas `get_storefront_config`,
-  `get_storefront_categories` e `get_storefront_products`.
-- **Regras**: políticas RLS de leitura pública e gerenciamento pelo proprietário
-  (com validação de categoria do mesmo lojista), grants explícitos por role e
-  políticas de leitura/upload/atualização/exclusão nos buckets `products` e `paralax`.
+- Criação dos buckets de Storage (`products` e `paralax`).
+- Criação das tabelas `category`, `config` e `product`.
+- Índices para consultas do painel e da vitrine.
+- Funções auxiliares/RPCs (`is_store_owner`, `get_my_config`, `get_storefront_*`, etc.).
+- Políticas RLS para leitura pública da vitrine e escrita restrita ao proprietário.
+- Políticas de acesso aos arquivos no Storage.
 
-As RPCs `get_storefront_*` estão disponíveis para consultas futuras; o aplicativo
-atual continua lendo `category`, `config` e `product` diretamente.
+> Observação: as RPCs `get_storefront_*` ficam disponíveis para consultas públicas; a aplicação atual também realiza leituras diretas nas tabelas `category`, `config` e `product`.
+
+## Executando o projeto
+
+### Desenvolvimento
+
+```bash
+yarn dev
+```
+
+A aplicação será iniciada em modo de desenvolvimento (hot reload).
+
+### Build de produção
+
+```bash
+yarn build
+```
+
+### Testes
+
+```bash
+yarn test
+```
+
+Modo watch:
+
+```bash
+yarn test:watch
+```
+
+### Lint
+
+```bash
+yarn lint
+```
+
+## Scripts disponíveis
+
+| Script | Descrição |
+|---|---|
+| `yarn dev` | Inicia o servidor de desenvolvimento do Quasar |
+| `yarn build` | Gera o build de produção |
+| `yarn test` | Executa os testes unitários com Vitest |
+| `yarn test:watch` | Executa os testes em modo watch |
+| `yarn lint` | Executa o ESLint no código-fonte e testes |
+
+## Rotas principais
+
+| Rota | Acesso | Descrição |
+|---|---|---|
+| `/login` | Público | Autenticação do usuário |
+| `/register` | Público | Cadastro de usuário |
+| `/forgot-password` | Público | Solicitação de recuperação de senha |
+| `/reset-password` | Público | Redefinição de senha |
+| `/email-confirmation` | Público | Confirmação de e-mail |
+| `/product-public/:id` | Público | Vitrine pública da loja (por ID do usuário/loja) |
+| `/me` | Autenticado | Dashboard / visão geral |
+| `/category` | Autenticado | Listagem de categorias |
+| `/form-category/:id?` | Autenticado | Criação/edição de categoria |
+| `/product` | Autenticado | Listagem de produtos |
+| `/form-product/:id?` | Autenticado | Criação/edição de produto |
+| `/form-config/:id?` | Autenticado | Configurações da loja |
+
+## Modelo de dados (resumo)
+
+- **category**: categorias do catálogo (`name`, `description`, `user_id`).
+- **product**: produtos (`name`, `description`, `amount`, `price`, `category_id`, `img_url`, `user_id`).
+- **config**: configuração da loja (`name`, `phone`, `primary`, `secondary`, `paralax_url`, `user_id`).
+
+As tabelas possuem RLS habilitado: a vitrine pode ser lida publicamente, enquanto operações de escrita são restritas ao proprietário autenticado.
+
+## PWA
+
+O projeto possui configuração PWA (`src-pwa/manifest.json` e `quasar.config.js`) com nome, tema e ícones da aplicação, permitindo instalação em dispositivos compatíveis.
+
+## Boas práticas e segurança
+
+- Não exponha chaves privadas do Supabase no frontend.
+- Mantenha as políticas RLS ativas e revisadas no projeto Supabase.
+- Valide o ambiente (URL/chave) antes de publicar.
+- Revise permissões dos buckets de Storage ao implantar em produção.
+
+## Licença
+
+Este projeto é privado (`private: true`) e destinado ao uso do autor/projeto.
+
+## Autor
+
+**Guilherme Moreira**  
+guipassoskt@gmail.com
