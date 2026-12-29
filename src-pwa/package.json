@@ -1,0 +1,13 @@
+{
+  "name": "quasar-estoque-supabase-pwa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "register-service-worker": "^1.7.2"
+  },
+  "devDependencies": {
+    "workbox-build": "^7.4.1",
+    "workbox-precaching": "^7.4.1"
+  }
+}
